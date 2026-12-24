@@ -8,10 +8,11 @@ import styled, { css } from 'styled-components';
 // Internal Compoonents
 import { Button, Content, FormSubmision, H2, Input, Item, Section, Span } from '../primaries/SharedStyling';
 import LoaderSpinner, { LOADER_TYPE } from 'components/reusables/loaders/LoaderSpinner';
+import { resolveAddress } from 'helpers/EnsHelper';
 import { useAccount } from 'hooks';
 
 // Internal Configs
-import { abis, addresses } from 'config/index.js';
+import { abis, addresses, appConfig } from 'config/index.js';
 
 // Create Header
 function TransferNFT({ tokenId }) {
@@ -44,9 +45,16 @@ function TransferNFT({ tokenId }) {
       }
       setProcessing(1);
       setProcessingInfo('Transferring NFT...');
+      const recipient = await resolveAddress(toAddress, appConfig.mainnetCoreContractChain);
+      if (!recipient) {
+        setProcessing(3);
+        setProcessingInfo('Recipient address is invalid! Please retry!');
+
+        return false;
+      }
       let signer = provider.getSigner(account);
       const signerInstance = new ethers.Contract(addresses.rockstar, abis.rockstar, signer);
-      var txPromise = nftWriteProvider['safeTransferFrom(address,address,uint256)'](account, toAddress, tokenId);
+      var txPromise = nftWriteProvider['safeTransferFrom(address,address,uint256)'](account, recipient, tokenId);
       const tx = await txPromise;
       console.debug(tx);
       console.info('waiting for tx to finish');
