@@ -44,7 +44,16 @@ function TransferNFTv2({ tokenId }) {
       }
       setProcessing(1);
       setProcessingInfo('Transferring NFT...');
-      const recipient = await resolveAddress(toAddress, appConfig.mainnetCoreContractChain);
+      let recipient;
+      try {
+        recipient = await resolveAddress(toAddress, provider, appConfig.mainnetCoreContractChain);
+      } catch (err) {
+        console.error('Error resolving recipient', toAddress, err);
+        setProcessing(3);
+        setProcessingInfo('Recipient could not be looked up! Please try again later!');
+
+        return false;
+      }
       if (!recipient) {
         setProcessing(3);
         setProcessingInfo('Recipient address is invalid! Please retry!');

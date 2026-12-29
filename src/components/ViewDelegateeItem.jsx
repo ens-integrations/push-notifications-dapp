@@ -104,7 +104,18 @@ function ViewDelegateeItem({ delegateeObject, epnsToken, signerObject, pushBalan
     // }
 
     setTxLoading(true);
-    delegateeAddress = await resolveAddress(delegateeAddress, appConfig.mainnetCoreContractChain);
+    try {
+      delegateeAddress = await resolveAddress(delegateeAddress, epnsToken.provider, appConfig.mainnetCoreContractChain);
+    } catch (err) {
+      console.error('Error resolving delegatee', delegateeAddress, err);
+      toast.dark('Delegatee could not be looked up! Please try again later!', {
+        position: 'bottom-right',
+        ...ERROR_TOAST_DEFAULTS,
+      });
+      setTxLoading(false);
+      setTxInProgress(false);
+      return;
+    }
     if (transactionMode === 'withgas') {
       await executeDelegateTx({
         delegateeAddress,
