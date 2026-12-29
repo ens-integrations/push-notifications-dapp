@@ -8,6 +8,7 @@ import axios from 'axios';
 // Internal Components
 import { getReq } from '../api';
 import { convertAddressToAddrCaip } from './CaipHelper';
+import { resolveAddress } from './EnsHelper';
 import { IPFSGateway } from './IpfsHelper';
 
 // Constants
@@ -37,7 +38,11 @@ const EPNSCoreHelper = {
     if (isAddress || delegateeAddress.endsWith('.eth')) {
       try {
         let decimals: number = await contract.decimals();
-        let votes: number = await contract.getCurrentVotes(delegateeAddress);
+        let resolvedAddress = await resolveAddress(
+          delegateeAddress,
+          contract.provider as ethers.providers.JsonRpcProvider
+        );
+        let votes: number = await contract.getCurrentVotes(resolvedAddress);
         let votingPower: number = await Number(votes / Math.pow(10, decimals));
         let prettyVotingPower: string = votingPower.toString();
         return rawFormat ? votingPower : prettyVotingPower;

@@ -16,6 +16,7 @@ import MoreDark from 'assets/chat/group-chat/moredark.svg?react';
 import SearchIcon from 'assets/chat/search.svg?react';
 import LoaderSpinner, { LOADER_TYPE } from 'components/reusables/loaders/LoaderSpinner';
 import { ItemHV2, ItemVV2, SpanV2 } from 'components/reusables/SharedStylingV2';
+import { resolveAddress } from 'helpers/EnsHelper';
 import * as w2wChatHelper from 'helpers/w2w';
 import { displayDefaultUser } from 'helpers/w2w/user';
 import useToast from 'hooks/useToast';
@@ -45,7 +46,6 @@ export const AddWalletContent = ({
   const [filteredUserData, setFilteredUserData] = useState<any>(null);
   const [isInValidAddress, setIsInvalidAddress] = useState<boolean>(false);
   const [isLoadingSearch, setIsLoadingSearch] = useState<boolean>(false);
-  const provider = new ethers.providers.InfuraProvider(appConfig.coreContractChain, appConfig.infuraAPIKey);
 
   const theme = useTheme();
   const searchFeedToast = useToast();
@@ -77,10 +77,7 @@ export const AddWalletContent = ({
     if (!ethers.utils.isAddress(searchedUser)) {
       let address: string;
       try {
-        address = await provider.resolveName(searchedUser);
-        // if (!address) {
-        //   address = await library.resolveName(searchedUser);
-        // }
+        address = await resolveAddress(searchedUser);
         // this ensures address are checksummed
         address = ethers.utils.getAddress(address?.toLowerCase());
         if (address) {

@@ -13,6 +13,7 @@ import Web3 from 'web3';
 
 // Internal Compoonents
 import LoaderSpinner, { LOADER_TYPE } from 'components/reusables/loaders/LoaderSpinner';
+import { resolveAddress } from 'helpers/EnsHelper';
 import EPNSCoreHelper from 'helpers/EPNSCoreHelper';
 import { useAccount } from 'hooks';
 import Blockies from 'primaries/BlockiesIdenticon';
@@ -23,7 +24,7 @@ import { Anchor, Image, Item, ItemBreak, ItemH, Span } from '../primaries/Shared
 import { Button } from 'blocks';
 
 // Internal Configs
-import { abis, addresses } from 'config/index.js';
+import { abis, addresses, appConfig } from 'config/index.js';
 
 export const PUSH_BALANCE_TRESHOLD = 100; //minimum number of push
 export const GAS_LIMIT = 50; //dollars limit of gas;
@@ -69,8 +70,6 @@ function ViewDelegateeItem({ delegateeObject, epnsToken, signerObject, pushBalan
   }, [delegateeObject.pic]);
 
   const provider = new Web3.providers.HttpProvider('https://mainnet.infura.io/v3/4ff53a5254144d988a8318210b56f47a');
-  var web3 = new Web3(provider);
-  var ens = web3.eth.ens;
 
   useEffect(() => {
     setLoading(false);
@@ -105,6 +104,18 @@ function ViewDelegateeItem({ delegateeObject, epnsToken, signerObject, pushBalan
     // }
 
     setTxLoading(true);
+    try {
+      delegateeAddress = await resolveAddress(delegateeAddress, epnsToken.provider, appConfig.mainnetCoreContractChain);
+    } catch (err) {
+      console.error('Error resolving delegatee', delegateeAddress, err);
+      toast.dark('Delegatee could not be looked up! Please try again later!', {
+        position: 'bottom-right',
+        ...ERROR_TOAST_DEFAULTS,
+      });
+      setTxLoading(false);
+      setTxInProgress(false);
+      return;
+    }
     if (transactionMode === 'withgas') {
       await executeDelegateTx({
         delegateeAddress,
@@ -133,7 +144,6 @@ function ViewDelegateeItem({ delegateeObject, epnsToken, signerObject, pushBalan
       setTxInProgress(false);
       return;
     }
-    if (!web3.utils.isAddress(delegateeAddress)) delegateeAddress = await ens.getAddress(delegateeAddress);
     await createTransactionObject({
       delegateeAddress,
       account,
